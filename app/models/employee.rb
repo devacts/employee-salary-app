@@ -1,4 +1,8 @@
 class Employee < ApplicationRecord
+  # Terminated records are read-only, and can't be terminated twice (ADR 0004).
+  class TerminatedError < StandardError; end
+  class AlreadyTerminatedError < StandardError; end
+
   # In minor units. Low enough that SQLite can SUM 10,000 salaries at the cap
   # without overflowing a 64-bit integer. Also enforced by a CHECK constraint.
   MAX_SALARY_MINOR = 10**14
@@ -38,6 +42,19 @@ class Employee < ApplicationRecord
 
   def full_name
     "#{first_name} #{last_name}"
+  end
+
+  def update_active!(attributes)
+    raise TerminatedError, "A terminated employee can't be updated" if terminated?
+
+    update!(attributes)
+  end
+
+  # Soft delete: the record is kept (ADR 0004).
+  def terminate!
+    raise AlreadyTerminatedError, "Employee is already terminated" if terminated?
+
+    update!(status: :terminated, terminated_on: Date.current)
   end
 
   private

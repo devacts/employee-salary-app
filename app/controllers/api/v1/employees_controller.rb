@@ -11,6 +11,14 @@ module Api
         render_validation_failed(Employee, { email: [ "has already been taken" ] })
       end
 
+      rescue_from Employee::TerminatedError do |error|
+        render_error(status: :unprocessable_content, code: "employee_terminated", message: error.message)
+      end
+
+      rescue_from Employee::AlreadyTerminatedError do |error|
+        render_error(status: :unprocessable_content, code: "already_terminated", message: error.message)
+      end
+
       def show
         render_employee(Employee.find(params[:id]))
       end
@@ -20,6 +28,21 @@ module Api
         employee.save!
 
         render_employee(employee, status: :created, location: api_v1_employee_path(employee))
+      end
+
+      def update
+        employee = Employee.find(params[:id])
+        employee.update_active!(employee_params)
+
+        render_employee(employee)
+      end
+
+      # Terminates the employee; the row is not removed.
+      def destroy
+        employee = Employee.find(params[:id])
+        employee.terminate!
+
+        render_employee(employee)
       end
 
       private
