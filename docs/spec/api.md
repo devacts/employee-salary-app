@@ -147,7 +147,8 @@ Returns terminated employees too.
 - `salary` is parsed using the exponent of `country_code`'s currency; if `country_code` is missing or
   invalid, only the country error is reported for salary-format purposes.
 - **201** `{ "data": <employee> }`, `Location: /api/v1/employees/42`
-- **400** `bad_request` — malformed JSON or missing `employee` root key
+- **400** `bad_request` — malformed JSON or missing `employee` root key. An empty `employee`
+  object, or one containing only ignored attributes, counts as missing.
 - **422** `validation_failed`
   ```json
   {
