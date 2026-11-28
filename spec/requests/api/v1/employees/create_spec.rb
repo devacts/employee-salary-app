@@ -21,27 +21,6 @@ RSpec.describe "POST /api/v1/employees", type: :request do
     post "/api/v1/employees", params: body, as: :json
   end
 
-  def expect_validation_failed(details)
-    expect(response).to have_http_status(:unprocessable_content)
-    expect(response.media_type).to eq("application/json")
-    expect(response.parsed_body).to eq(
-      "error" => {
-        "code" => "validation_failed",
-        "message" => "Employee could not be saved",
-        "details" => details
-      }
-    )
-  end
-
-  # api.md §1: `details` is present only for field-level errors.
-  def expect_bad_request
-    expect(response).to have_http_status(:bad_request)
-    expect(response.media_type).to eq("application/json")
-    expect(response.parsed_body).to match(
-      "error" => { "code" => "bad_request", "message" => a_string_matching(/\S/) }
-    )
-  end
-
   describe "with valid attributes" do
     it "EMP-CREATE-01: creates the employee and responds 201 with its representation and location" do
       expect { post_employee(employee: attributes) }.to change(Employee, :count).by(1)
@@ -107,7 +86,7 @@ RSpec.describe "POST /api/v1/employees", type: :request do
 
       expect { post_employee(employee: blank) }.not_to change(Employee, :count)
 
-      expect_validation_failed(attributes.keys.to_h { |field| [ field.to_s, [ "can't be blank" ] ] })
+      expect_employee_validation_failed(attributes.keys.to_h { |field| [ field.to_s, [ "can't be blank" ] ] })
     end
 
     it "EMP-CREATE-03, EMP-CREATE-04, EMP-CREATE-06: reports every invalid field together" do
@@ -116,7 +95,7 @@ RSpec.describe "POST /api/v1/employees", type: :request do
 
       expect { post_employee(employee: invalid) }.not_to change(Employee, :count)
 
-      expect_validation_failed(
+      expect_employee_validation_failed(
         "email" => [ "has already been taken" ],
         "salary" => [ "must have at most 2 decimal places" ],
         "hire_date" => [ "can't be in the future" ]
@@ -127,7 +106,7 @@ RSpec.describe "POST /api/v1/employees", type: :request do
       it "EMP-CREATE-03: rejects the salary #{number} sent as a JSON number" do
         expect { post_employee(employee: attributes.merge(salary: number)) }.not_to change(Employee, :count)
 
-        expect_validation_failed("salary" => [ "must be a decimal string" ])
+        expect_employee_validation_failed("salary" => [ "must be a decimal string" ])
       end
     end
 
@@ -136,7 +115,7 @@ RSpec.describe "POST /api/v1/employees", type: :request do
 
       expect { post_employee(employee: invalid) }.not_to change(Employee, :count)
 
-      expect_validation_failed("country_code" => [ "is not included in the list" ])
+      expect_employee_validation_failed("country_code" => [ "is not included in the list" ])
     end
 
     # Two simultaneous creates can both pass the uniqueness validation; the unique index stops one.
@@ -145,7 +124,7 @@ RSpec.describe "POST /api/v1/employees", type: :request do
 
       post_employee(employee: attributes)
 
-      expect_validation_failed("email" => [ "has already been taken" ])
+      expect_employee_validation_failed("email" => [ "has already been taken" ])
     end
   end
 
@@ -153,13 +132,13 @@ RSpec.describe "POST /api/v1/employees", type: :request do
     it "api.md §3.3: responds 400 when the employee root key is missing" do
       expect { post_employee(attributes) }.not_to change(Employee, :count)
 
-      expect_bad_request
+      expect_error_envelope(:bad_request, "bad_request")
     end
 
     it "api.md §3.3: responds 400 when employee is not an object" do
       expect { post_employee(employee: "Asha Rao") }.not_to change(Employee, :count)
 
-      expect_bad_request
+      expect_error_envelope(:bad_request, "bad_request")
     end
 
     it "api.md §1: responds 400 for malformed JSON" do
@@ -167,7 +146,7 @@ RSpec.describe "POST /api/v1/employees", type: :request do
 
       expect(&malformed).not_to change(Employee, :count)
 
-      expect_bad_request
+      expect_error_envelope(:bad_request, "bad_request")
     end
   end
 end

@@ -1,15 +1,6 @@
 require "rails_helper"
 
 RSpec.describe "GET /api/v1/employees/:id", type: :request do
-  # api.md §1: `details` is present only for field-level errors.
-  def expect_not_found_envelope
-    expect(response).to have_http_status(:not_found)
-    expect(response.media_type).to eq("application/json")
-    expect(response.parsed_body).to match(
-      "error" => { "code" => "not_found", "message" => a_string_matching(/\S/) }
-    )
-  end
-
   it "EMP-VIEW-01: returns every field of the employee, with salary as a decimal string" do
     employee = create(
       :employee,
@@ -77,13 +68,13 @@ RSpec.describe "GET /api/v1/employees/:id", type: :request do
 
     get "/api/v1/employees/#{employee.id + 1}"
 
-    expect_not_found_envelope
+    expect_error_envelope(:not_found, "not_found")
   end
 
   it "EMP-VIEW-02: responds 404 not_found for a non-numeric id" do
     get "/api/v1/employees/abc"
 
-    expect_not_found_envelope
+    expect_error_envelope(:not_found, "not_found")
   end
 
   it "EMP-VIEW-02: responds 404 not_found for an existing id followed by other characters" do
@@ -91,6 +82,6 @@ RSpec.describe "GET /api/v1/employees/:id", type: :request do
 
     get "/api/v1/employees/#{employee.id}abc"
 
-    expect_not_found_envelope
+    expect_error_envelope(:not_found, "not_found")
   end
 end
