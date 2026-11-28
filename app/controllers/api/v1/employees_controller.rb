@@ -19,6 +19,19 @@ module Api
         render_error(status: :unprocessable_content, code: "already_terminated", message: error.message)
       end
 
+      rescue_from EmployeesSearch::InvalidParams do |error|
+        render_error(status: :bad_request, code: "invalid_param", message: error.message, details: error.details)
+      end
+
+      def index
+        result = EmployeesSearch.new(request.query_parameters).call
+
+        render json: {
+          data: result.employees.map { |employee| EmployeeSerializer.new(employee).as_json },
+          meta: result.to_h.slice(:page, :per_page, :total_count, :total_pages)
+        }
+      end
+
       def show
         render_employee(Employee.find(params[:id]))
       end
