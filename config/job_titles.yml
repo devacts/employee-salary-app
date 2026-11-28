@@ -1,0 +1,13 @@
+# Allowed job titles and the department each belongs to (ADR 0006).
+- { title: "Software Engineer",        department: "Engineering" }
+- { title: "Senior Software Engineer", department: "Engineering" }
+- { title: "Staff Software Engineer",  department: "Engineering" }
+- { title: "Engineering Manager",      department: "Engineering" }
+- { title: "QA Engineer",              department: "Engineering" }
+- { title: "Product Manager",          department: "Product" }
+- { title: "Senior Product Manager",   department: "Product" }
+- { title: "Product Designer",         department: "Design" }
+- { title: "Account Executive",        department: "Sales" }
+- { title: "Sales Manager",            department: "Sales" }
+- { title: "HR Business Partner",      department: "HR" }
+- { title: "Financial Analyst",        department: "Finance" }

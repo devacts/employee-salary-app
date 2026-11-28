@@ -8,10 +8,10 @@ class Money < Data.define(:minor, :currency)
   def self.parse(amount, currency:)
     exponent = Country.exponent_for(currency)
     match = amount.is_a?(String) && DECIMAL_STRING.match(amount)
-    raise InvalidAmount, "not a decimal string" unless match
+    raise InvalidAmount, "must be a decimal string" unless match
 
     fraction = match[:fraction].to_s
-    raise InvalidAmount, "too many decimal places for #{currency}" if fraction.length > exponent
+    raise InvalidAmount, "must have at most #{exponent} decimal places" if fraction.length > exponent
 
     new(minor: Integer(match[:whole] + fraction.ljust(exponent, "0"), 10), currency: currency)
   end
