@@ -51,7 +51,8 @@ Amounts in **INS-*** examples are **minor units** (e.g. `100` = ₹1.00) unless 
 - **EMP-LIST-01** [request][ui] Given 30 active employees, when I open the employee list,
   then I see the first page of 25, sorted by last name then first name, and pagination shows 2 pages.
 - **EMP-LIST-02** [request] Given employees "Asha Rao" and "Ben Rao", when I search "asha",
-  then only Asha is returned (case-insensitive, matches first name, last name or email).
+  then only Asha is returned (case-insensitive, matches first name, last name, full name
+  "first last" or email).
 - **EMP-LIST-03** [request][ui] Given employees in IN and US, when I filter by country IN,
   then only IN employees are listed.
 - **EMP-LIST-04** [request] Given a filter by country and job title together, then both apply (AND).
