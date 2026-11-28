@@ -36,6 +36,10 @@ class Employee < ApplicationRecord
     @salary_given = true
   end
 
+  def full_name
+    "#{first_name} #{last_name}"
+  end
+
   private
 
   def derive_department
