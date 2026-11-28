@@ -147,8 +147,8 @@ Returns terminated employees too.
 - `salary` is parsed using the exponent of `country_code`'s currency; if `country_code` is missing or
   invalid, only the country error is reported for salary-format purposes.
 - **201** `{ "data": <employee> }`, `Location: /api/v1/employees/42`
-- **400** `bad_request` — malformed JSON or missing `employee` root key. An empty `employee`
-  object, or one containing only ignored attributes, counts as missing.
+- **400** `bad_request` — malformed JSON or missing `employee` root key; an empty `employee`
+  object, or one with no writable attributes → 400
 - **422** `validation_failed`
   ```json
   {
@@ -172,6 +172,9 @@ Partial update: only the attributes sent are changed. Same body shape and valida
   would silently be reinterpreted in a different currency. Missing → 422 `validation_failed`
   on `salary` ("must be provided when country changes").
 - `status`, `terminated_on`, `department` are ignored.
+- `PUT` is accepted as an alias for `PATCH`.
+- **400** `bad_request` — as for create: an empty `employee` object, or one with no writable
+  attributes → 400
 - **200** `{ "data": <employee> }`
 - **404** `not_found`
 - **422** `validation_failed`
