@@ -318,6 +318,33 @@ RSpec.describe "Employee", type: :model do
     end
   end
 
+  describe "#terminate!" do
+    around { |example| travel_to(Time.utc(2026, 11, 28, 23, 59, 30)) { example.run } }
+
+    it "EMP-TERM-02: terminates the employee as of today and keeps the record" do
+      employee = create(:employee)
+
+      employee.terminate!
+
+      expect(Employee.find(employee.id)).to have_attributes(status: "terminated", terminated_on: Date.new(2026, 11, 28))
+    end
+
+    it "EMP-TERM-03: raises for a terminated employee and keeps the original date" do
+      employee = create(:employee, :terminated, terminated_on: Date.new(2024, 1, 31))
+
+      expect { employee.terminate! }.to raise_error(Employee::AlreadyTerminatedError)
+      expect(employee.reload.terminated_on).to eq(Date.new(2024, 1, 31))
+    end
+
+    it "EMP-TERM-05: raises a validation error when today is before the hire date" do
+      employee = create(:employee)
+      employee.update_columns(hire_date: Date.new(2026, 12, 1)) # bad data, bypassing validations
+
+      expect { employee.terminate! }.to raise_error(ActiveRecord::RecordInvalid)
+      expect(employee.reload).to have_attributes(status: "active", terminated_on: nil)
+    end
+  end
+
   describe "status" do
     it "ADR-0004: rejects an unknown status with a validation error" do
       expect(errors_on(build(:employee, status: "on_leave"), :status)).to be_present
