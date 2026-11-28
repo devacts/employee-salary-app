@@ -7,7 +7,7 @@ Rails.application.routes.draw do
 
   namespace :api do
     namespace :v1 do
-      resources :employees, only: :show, constraints: { id: /\d+/ }
+      resources :employees, only: %i[show create], constraints: { id: /\d+/ }
 
       # Keep last: unknown API paths get the JSON error envelope.
       match "*path", to: "errors#not_found", via: :all
