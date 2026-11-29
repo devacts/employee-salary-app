@@ -19,7 +19,7 @@ Status: Accepted
   Keyset pagination is unnecessary at 10k rows.
 - **Money**: always `{ "amount": "<decimal string>", "currency": "<ISO 4217>" }` in responses;
   a decimal string in requests (0003). Never JSON numbers for money.
-- **Errors**: one envelope everywhere:
+- **Errors**: one envelope for every error returned by the API's controllers:
   `{ "error": { "code": "validation_failed", "message": "...", "details": { "field": ["..."] } } }`
   - 400 malformed params, 404 not found, 422 validation / business rule.
   - Codes used: `bad_request`, `invalid_param`, `validation_failed`, `not_found`,
@@ -32,3 +32,15 @@ Status: Accepted
 ## Consequences
 - Predictable contract for the UI and tests; request specs assert the envelope and codes.
 - Write `docs/spec/api.md` from this before implementation.
+
+## Amendment (2026-11-29)
+The envelope covers errors raised in API controllers. Errors raised before a controller runs
+(malformed query strings or paths, unknown API versions) and unexpected 500s use Rails' default
+responses: correct status, no details in production. A custom exceptions_app was considered and
+deferred: the only client is our own frontend, which never sends such requests.
+
+Future options, not planned:
+- A production-only exceptions_app for /api paths, so API clients always get the envelope
+  (development keeps debug pages). Worth it once the API has external clients.
+- Custom public/400.html, 404.html and 500.html, so browser users see a branded page
+  instead of Rails' default.

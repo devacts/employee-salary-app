@@ -9,7 +9,8 @@ Acceptance IDs in brackets (e.g. `[EMP-LIST-02]`) point to `product.md`; request
 - **Base path**: `/api/v1`. JSON only (`Content-Type: application/json`). Any other path is served
   the React app (`index.html`) — see ADR 0001.
 - **Success envelope**: `{ "data": ..., "meta": { ... } }` (`meta` only where useful, e.g. pagination).
-- **Error envelope** (every non-2xx):
+- **Error envelope** (every error returned by an API endpoint; see §6 for errors raised before a
+  controller runs):
   ```json
   { "error": { "code": "validation_failed", "message": "Human-readable summary", "details": { "salary": ["must be greater than 0"] } } }
   ```
@@ -97,17 +98,23 @@ Query parameters (all optional):
 
 | Param | Type | Default | Notes |
 |-------|------|---------|-------|
-| `q` | string | — | Case-insensitive substring match on first name, last name or email |
-| `country_code` | string | — | Must be supported, else 400 `invalid_param` |
+| `q` | string | — | Case-insensitive substring match on first name, last name, full name (`first last`) or email. Surrounding spaces are stripped |
+| `country_code` | string | — | Case-insensitive (`in` → `IN`). Must be supported, else 400 `invalid_param` |
 | `job_title` | string | — | Must be a known title, else 400 `invalid_param` |
 | `status` | `active` \| `terminated` \| `all` | `active` | |
 | `page` | integer ≥ 1 | 1 | Beyond last page → empty `data`, valid `meta` |
-| `per_page` | integer 1–100 | 25 | Values > 100 are clamped to 100 |
+| `per_page` | integer 1–100 | 25 | Values > 100 are clamped to 100; other invalid values → 400 `invalid_param` |
 | `sort` | string | `last_name,first_name` | Comma-separated; prefix `-` for descending. Allowed: `last_name`, `first_name`, `hire_date`, `job_title`, `country_code`, `salary` |
 
 Filters combine with AND. **`sort=salary` requires `country_code`** — salaries in different
 currencies are not comparable (ADR 0003); without it → 400 `invalid_param`.
-A tiebreaker on `id` is always appended so pages are stable.
+A tiebreaker on `id` is always appended so pages are stable. Sorting by name ignores case.
+A repeated sort field is allowed; an empty or malformed one → 400 `invalid_param`.
+
+- A blank parameter (`?country_code=`) is treated as absent.
+- A parameter that isn't a single string (`?q[]=a`) → 400 `invalid_param`.
+- `details` names every invalid parameter, not only the first.
+- `total_pages` is `0` when nothing matches.
 
 **200**
 ```json
@@ -117,7 +124,8 @@ A tiebreaker on `id` is always appended so pages are stable.
 }
 ```
 
-**400** — invalid `country_code`, `job_title`, `status`, `page`, `sort`, or `sort=salary` without `country_code`.
+**400** `invalid_param` — invalid `q`, `country_code`, `job_title`, `status`, `page`, `per_page` or `sort`,
+or `sort=salary` without `country_code`.
 
 ### 3.2 `GET /api/v1/employees/:id` — show `[EMP-VIEW-01, 02]`
 
@@ -147,7 +155,8 @@ Returns terminated employees too.
 - `salary` is parsed using the exponent of `country_code`'s currency; if `country_code` is missing or
   invalid, only the country error is reported for salary-format purposes.
 - **201** `{ "data": <employee> }`, `Location: /api/v1/employees/42`
-- **400** `bad_request` — malformed JSON or missing `employee` root key
+- **400** `bad_request` — malformed JSON or missing `employee` root key; an empty `employee`
+  object, or one with no writable attributes → 400
 - **422** `validation_failed`
   ```json
   {
@@ -171,6 +180,9 @@ Partial update: only the attributes sent are changed. Same body shape and valida
   would silently be reinterpreted in a different currency. Missing → 422 `validation_failed`
   on `salary` ("must be provided when country changes").
 - `status`, `terminated_on`, `department` are ignored.
+- `PUT` is accepted as an alias for `PATCH`.
+- **400** `bad_request` — as for create: an empty `employee` object, or one with no writable
+  attributes → 400
 - **200** `{ "data": <employee> }`
 - **404** `not_found`
 - **422** `validation_failed`
@@ -280,3 +292,15 @@ Cacheable: responds with `Cache-Control: public, max-age=3600` and an `ETag`.
 ## 6. Out of scope (v1)
 Authentication/authorisation, rate limiting, bulk endpoints, CSV export, reactivation,
 hard delete (GDPR erasure), FX conversion, compa-ratio and tenure insights.
+
+**Known limitation:** the `q` search ignores case for ASCII letters only, so `é` doesn't match `É`
+(SQLite `LIKE`).
+
+Errors raised before a controller runs (malformed query strings or paths, unknown API
+versions) and unexpected 500s use Rails' default responses: correct status, no details in
+production, but not the envelope.
+Future options, not planned:
+- A production-only exceptions_app for /api paths, so API clients always get the envelope
+  (development keeps debug pages). Worth it once the API has external clients.
+- Custom public/400.html, 404.html and 500.html, so browser users see a branded page
+  instead of Rails' default.

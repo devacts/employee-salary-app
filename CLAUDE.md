@@ -30,7 +30,8 @@ Rails 8 API (`/api/v1`) + React/Vite/TypeScript in `frontend/`, served from Rail
 - Thin controllers: params → model / query object → serializer. No business logic in controllers.
 - Insights live in `app/queries/salary_insights/` as query objects returning plain values.
 - Explicit serializers (plain Ruby classes); never render models directly.
-- One error envelope for all non-2xx responses, via `rescue_from` in the base API controller.
+- One error envelope for all errors raised in API controllers, via `rescue_from` in the base API
+  controller. Errors raised before a controller runs use Rails' defaults (api.md §6).
 - No `default_scope`. Use explicit scopes (`Employee.active`).
 - Use `Date.current` / `Time.current`, never `Date.today` / `Time.now`.
 

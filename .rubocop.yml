@@ -6,3 +6,10 @@ inherit_gem: { rubocop-rails-omakase: rubocop.yml }
 # # Use `[a, [b, c]]` not `[ a, [ b, c ] ]`
 # Layout/SpaceInsideArrayLiteralBrackets:
 #   Enabled: false
+
+# Dates and times must respect the app's time zone (CLAUDE.md).
+Rails/Date:
+  Enabled: true
+
+Rails/TimeZone:
+  Enabled: true
