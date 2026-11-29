@@ -9,7 +9,8 @@ Acceptance IDs in brackets (e.g. `[EMP-LIST-02]`) point to `product.md`; request
 - **Base path**: `/api/v1`. JSON only (`Content-Type: application/json`). Any other path is served
   the React app (`index.html`) — see ADR 0001.
 - **Success envelope**: `{ "data": ..., "meta": { ... } }` (`meta` only where useful, e.g. pagination).
-- **Error envelope** (every non-2xx):
+- **Error envelope** (every error returned by an API endpoint; see §6 for errors raised before a
+  controller runs):
   ```json
   { "error": { "code": "validation_failed", "message": "Human-readable summary", "details": { "salary": ["must be greater than 0"] } } }
   ```
@@ -294,3 +295,12 @@ hard delete (GDPR erasure), FX conversion, compa-ratio and tenure insights.
 
 **Known limitation:** the `q` search ignores case for ASCII letters only, so `é` doesn't match `É`
 (SQLite `LIKE`).
+
+Errors raised before a controller runs (malformed query strings or paths, unknown API
+versions) and unexpected 500s use Rails' default responses: correct status, no details in
+production, but not the envelope.
+Future options, not planned:
+- A production-only exceptions_app for /api paths, so API clients always get the envelope
+  (development keeps debug pages). Worth it once the API has external clients.
+- Custom public/400.html, 404.html and 500.html, so browser users see a branded page
+  instead of Rails' default.
