@@ -55,3 +55,11 @@ doesn't assume two decimal places.
 ## Note on name files
 The brief references `first_names.txt` / `last_names.txt`; requested from the recruiter.
 Until received, curated lists are committed with their provenance noted in the README.
+
+## Amendment (2026-11-29)
+Salary generation is simplified: no separate jitter. Each job title has a salary band
+(min–max, in reference units), and salary = a point within the band, mildly skewed toward
+the lower end, × the country's multiplier, rounded to the nearest 1,000 local units, stored
+in minor units. The band alone provides the variation. A separate jitter pushed salaries
+outside the configured band and needed clamping or a narrowed band to compensate.
+The skew makes the median sit below the average, as in real pay data.
