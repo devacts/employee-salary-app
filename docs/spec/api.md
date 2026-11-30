@@ -6,8 +6,11 @@ Acceptance IDs in brackets (e.g. `[EMP-LIST-02]`) point to `product.md`; request
 
 ## 1. Conventions
 
-- **Base path**: `/api/v1`. JSON only (`Content-Type: application/json`). Any other path is served
-  the React app (`index.html`) — see ADR 0001.
+- **Base path**: `/api/v1`. JSON only (`Content-Type: application/json`). `HomeController` serves
+  the built page (stored as `public/app.html`) for `/` and all page URLs, with `no-cache`. It's
+  renamed from `index.html` because Rails' static file server would otherwise serve it for `/` with
+  the one-year cache meant for hashed assets, and after a redeploy returning browsers would load
+  stale asset names. Hashed assets keep the long cache. See ADR 0001.
 - **Success envelope**: `{ "data": ..., "meta": { ... } }` (`meta` only where useful, e.g. pagination).
 - **Error envelope** (every error returned by an API endpoint; see §6 for errors raised before a
   controller runs):

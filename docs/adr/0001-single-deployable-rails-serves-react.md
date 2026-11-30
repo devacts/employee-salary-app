@@ -24,3 +24,9 @@ and environment wiring, with no benefit for a single-team internal tool.
 - Separate frontend host (Vercel/Netlify) + API host — rejected: more moving parts.
 - Rails views + Hotwire — rejected: brief requires React/Next.js.
 - Inertia.js — viable, but adds a less familiar layer for reviewers; plain JSON API is clearer.
+
+## Amendment (2026-11-30)
+`HomeController` serves the built page (stored as `public/app.html`) for `/` and all page URLs,
+with `no-cache`. It's renamed from `index.html` because Rails' static file server would otherwise
+serve it for `/` with the one-year cache meant for hashed assets, and after a redeploy returning
+browsers would load stale asset names. Hashed assets keep the long cache.

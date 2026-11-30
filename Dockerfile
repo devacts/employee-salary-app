@@ -9,6 +9,8 @@
 
 # Make sure RUBY_VERSION matches the Ruby version in .ruby-version
 ARG RUBY_VERSION=3.4.13
+# Make sure NODE_VERSION matches the Node version in frontend/.nvmrc
+ARG NODE_VERSION=24.21.0
 FROM docker.io/library/ruby:$RUBY_VERSION-slim AS base
 
 # Rails app lives here
@@ -54,6 +56,20 @@ RUN bundle exec bootsnap precompile -j 1 app/ lib/
 
 
 
+# Throw-away stage to build the React app (ADR 0001)
+FROM docker.io/library/node:$NODE_VERSION-slim AS frontend
+
+WORKDIR /frontend
+
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci
+
+COPY frontend/ ./
+RUN npm run build
+
+
+
+
 # Final stage for app image
 FROM base
 
@@ -65,6 +81,11 @@ USER 1000:1000
 # Copy built artifacts: gems, application
 COPY --chown=rails:rails --from=build "${BUNDLE_PATH}" "${BUNDLE_PATH}"
 COPY --chown=rails:rails --from=build /rails /rails
+# The page is named app.html so that static file serving, with its year-long cache, doesn't
+# answer "/" before HomeController can (ADR 0001).
+COPY --chown=rails:rails --from=frontend /frontend/dist/assets/ /rails/public/assets/
+COPY --chown=rails:rails --from=frontend /frontend/dist/index.html /rails/public/app.html
+COPY --chown=rails:rails --from=frontend /frontend/dist/favicon.svg /rails/public/favicon.svg
 
 # Entrypoint prepares the database.
 ENTRYPOINT ["/rails/bin/docker-entrypoint"]

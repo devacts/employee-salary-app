@@ -28,6 +28,10 @@
 !/tmp/storage/
 !/tmp/storage/.keep
 
+# Ignore a frontend build copied into public/ (the Dockerfile does this).
+/public/app.html
+/public/assets/
+
 # Ignore key files for decrypting credentials and more.
 /config/*.key
 

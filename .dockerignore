@@ -30,6 +30,10 @@
 /tmp/storage/*
 !/tmp/storage/.keep
 
+# Ignore local frontend installs and builds; the image builds its own.
+/frontend/node_modules
+/frontend/dist
+
 # Ignore CI service files.
 /.github
 
