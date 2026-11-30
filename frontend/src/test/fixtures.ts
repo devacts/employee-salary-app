@@ -68,3 +68,73 @@ export function employeeList(employees: (typeof asha)[]) {
 export const metaHandler = http.get('/api/v1/meta', () =>
   HttpResponse.json({ data: meta }),
 )
+
+export const headcountOverview = {
+  data: [
+    { country_code: 'IN', country_name: 'India', currency: 'INR', headcount: 6 },
+    { country_code: 'JP', country_name: 'Japan', currency: 'JPY', headcount: 2 },
+    { country_code: 'US', country_name: 'United States', currency: 'USD', headcount: 0 },
+  ],
+  meta: { total_headcount: 8 },
+}
+
+export const headcountHandler = http.get('/api/v1/insights/countries', () =>
+  HttpResponse.json(headcountOverview),
+)
+
+const inr = (amount: string) => ({ amount, currency: 'INR' })
+const jpy = (amount: string) => ({ amount, currency: 'JPY' })
+
+// The max is too large for a float to hold exactly, so rounding through one would show.
+export const indiaSummary = {
+  country_code: 'IN',
+  country_name: 'India',
+  currency: 'INR',
+  headcount: 6,
+  salary: {
+    min: inr('450000.00'),
+    max: inr('90071992547409.93'),
+    average: inr('2310455.82'),
+    median: inr('1950000.50'),
+  },
+  job_titles: [
+    {
+      job_title: 'Software Engineer',
+      department: 'Engineering',
+      headcount: 6,
+      salary: {
+        min: inr('450000.00'),
+        max: inr('90071992547409.93'),
+        average: inr('2310455.82'),
+      },
+    },
+  ],
+}
+
+export const japanSummary = {
+  country_code: 'JP',
+  country_name: 'Japan',
+  currency: 'JPY',
+  headcount: 2,
+  salary: {
+    min: jpy('4000000'),
+    max: jpy('9000000'),
+    average: jpy('6500000'),
+    median: jpy('6500000'),
+  },
+  job_titles: [
+    {
+      job_title: 'Product Designer',
+      department: 'Design',
+      headcount: 2,
+      salary: { min: jpy('4000000'), max: jpy('9000000'), average: jpy('6500000') },
+    },
+  ],
+}
+
+export const emptyJapanSummary = {
+  ...japanSummary,
+  headcount: 0,
+  salary: { min: null, max: null, average: null, median: null },
+  job_titles: [],
+}
