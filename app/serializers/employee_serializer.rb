@@ -30,8 +30,7 @@ class EmployeeSerializer
 
   def salary
     currency = Country.find(employee.country_code).currency
-    money = Money.new(minor: employee.salary_minor, currency: currency)
 
-    { amount: money.amount, currency: money.currency }
+    MoneySerializer.new(employee.salary_minor, currency: currency).as_json
   end
 end
