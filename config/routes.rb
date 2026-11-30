@@ -9,6 +9,10 @@ Rails.application.routes.draw do
     namespace :v1 do
       resources :employees, only: %i[index show create update destroy], constraints: { id: /\d+/ }
 
+      namespace :insights do
+        resources :countries, only: %i[index show], param: :country_code
+      end
+
       # Keep last: unknown API paths get the JSON error envelope.
       match "*path", to: "errors#not_found", via: :all
     end
