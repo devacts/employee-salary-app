@@ -1,122 +1,74 @@
+import { AppShell, Button, Group, MantineProvider, Text, Title } from '@mantine/core'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from 'react-router'
+import { EmployeeFormPage } from './pages/EmployeeFormPage'
+import { EmployeeListPage } from './pages/EmployeeListPage'
+import { EmployeePage } from './pages/EmployeePage'
+import { InsightsPage } from './pages/InsightsPage'
 
-function App() {
-  const [count, setCount] = useState(0)
+const NAV_LINKS = [
+  { to: '/employees', label: 'Employees' },
+  { to: '/insights', label: 'Insights' },
+]
+
+function Navigation() {
+  const { pathname } = useLocation()
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <Group component="nav" gap="xs">
+      {NAV_LINKS.map(({ to, label }) => {
+        const current = pathname.startsWith(to)
 
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+        return (
+          <Button
+            key={to}
+            component={Link}
+            to={to}
+            variant={current ? 'light' : 'subtle'}
+            aria-current={current ? 'page' : undefined}
+          >
+            {label}
+          </Button>
+        )
+      })}
+    </Group>
   )
 }
 
-export default App
+export default function App() {
+  const [queryClient] = useState(
+    () => new QueryClient({ defaultOptions: { queries: { retry: false } } }),
+  )
+
+  return (
+    <MantineProvider>
+      <QueryClientProvider client={queryClient}>
+        {/* The search box is bound to the URL, so updates must not be deferred. */}
+        <BrowserRouter useTransitions={false}>
+          <AppShell header={{ height: 60 }} padding="md">
+            <AppShell.Header>
+              <Group h="100%" px="md" justify="space-between">
+                <Title order={1} size="h4">
+                  Salary Management
+                </Title>
+                <Navigation />
+              </Group>
+            </AppShell.Header>
+            <AppShell.Main>
+              <Routes>
+                <Route path="/employees" element={<EmployeeListPage />} />
+                <Route path="/employees/new" element={<EmployeeFormPage />} />
+                <Route path="/employees/:id" element={<EmployeePage />} />
+                <Route path="/employees/:id/edit" element={<EmployeeFormPage />} />
+                <Route path="/insights" element={<InsightsPage />} />
+                <Route path="/" element={<Navigate to="/employees" replace />} />
+                <Route path="*" element={<Text>Page not found</Text>} />
+              </Routes>
+            </AppShell.Main>
+          </AppShell>
+        </BrowserRouter>
+      </QueryClientProvider>
+    </MantineProvider>
+  )
+}

@@ -285,8 +285,6 @@ Static reference data for forms and filters (from `config/countries.yml`, `confi
 }
 ```
 
-Cacheable: responds with `Cache-Control: public, max-age=3600` and an `ETag`.
-
 ---
 
 ## 6. Out of scope (v1)
