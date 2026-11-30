@@ -8,6 +8,7 @@ Rails.application.routes.draw do
   namespace :api do
     namespace :v1 do
       resources :employees, only: %i[index show create update destroy], constraints: { id: /\d+/ }
+      resource :meta, only: :show, controller: "meta"
 
       namespace :insights do
         resources :countries, only: %i[index show], param: :country_code
