@@ -26,6 +26,9 @@ production:
   primary:
     <<: *default
     database: storage/production.sqlite3
+    # db:prepare must not seed a new production database on first boot (ADR 0013).
+    # Seed once by hand: FORCE_SEED=1 bin/rails db:seed
+    seeds: false
   cache:
     <<: *default
     database: storage/production_cache.sqlite3

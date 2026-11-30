@@ -1,11 +1,14 @@
 # Supported countries (ADR 0009). Currency is ISO 4217; exponent is its number of
 # minor-unit digits (ADR 0003).
-- { code: "IN", name: "India",                currency: "INR", exponent: 2 }
-- { code: "US", name: "United States",        currency: "USD", exponent: 2 }
-- { code: "GB", name: "United Kingdom",       currency: "GBP", exponent: 2 }
-- { code: "DE", name: "Germany",              currency: "EUR", exponent: 2 }
-- { code: "CA", name: "Canada",               currency: "CAD", exponent: 2 }
-- { code: "AU", name: "Australia",            currency: "AUD", exponent: 2 }
-- { code: "SG", name: "Singapore",            currency: "SGD", exponent: 2 }
-- { code: "AE", name: "United Arab Emirates", currency: "AED", exponent: 2 }
-- { code: "JP", name: "Japan",                currency: "JPY", exponent: 0 }
+# Seed settings: headcount_weight is the country's share of employees, and
+# salary_multiplier is local currency units per reference unit of a job title's salary
+# band. Keep it quoted: an unquoted decimal would load as a Float.
+- { code: "IN", name: "India",                currency: "INR", exponent: 2, headcount_weight: 35, salary_multiplier: "14"   }
+- { code: "US", name: "United States",        currency: "USD", exponent: 2, headcount_weight: 20, salary_multiplier: "1"    }
+- { code: "GB", name: "United Kingdom",       currency: "GBP", exponent: 2, headcount_weight: 10, salary_multiplier: "0.55" }
+- { code: "DE", name: "Germany",              currency: "EUR", exponent: 2, headcount_weight:  8, salary_multiplier: "0.66" }
+- { code: "CA", name: "Canada",               currency: "CAD", exponent: 2, headcount_weight:  7, salary_multiplier: "1.02" }
+- { code: "AU", name: "Australia",            currency: "AUD", exponent: 2, headcount_weight:  6, salary_multiplier: "1.15" }
+- { code: "SG", name: "Singapore",            currency: "SGD", exponent: 2, headcount_weight:  6, salary_multiplier: "0.95" }
+- { code: "AE", name: "United Arab Emirates", currency: "AED", exponent: 2, headcount_weight:  5, salary_multiplier: "2.65" }
+- { code: "JP", name: "Japan",                currency: "JPY", exponent: 0, headcount_weight:  3, salary_multiplier: "82"   }
