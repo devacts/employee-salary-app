@@ -53,6 +53,28 @@ export interface Meta {
   statuses: EmployeeStatus[]
 }
 
+export interface CountryHeadcount {
+  country_code: string
+  country_name: string
+  currency: string
+  headcount: number
+}
+
+export interface HeadcountTotal {
+  total_headcount: number
+}
+
+// Every figure is null when the country has no active employees.
+export interface CountrySummary extends CountryHeadcount {
+  salary: Record<'min' | 'max' | 'average' | 'median', Money | null>
+  job_titles: {
+    job_title: string
+    department: string
+    headcount: number
+    salary: Record<'min' | 'max' | 'average', Money>
+  }[]
+}
+
 export interface Pagination {
   page: number
   per_page: number

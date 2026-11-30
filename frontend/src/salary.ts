@@ -12,3 +12,12 @@ export function salaryDecimalsError(salary: string, country: Country | undefined
 
   return undefined
 }
+
+// Orders two amounts of one currency without converting them to floats. The API gives
+// each the same number of decimals, so their digits are whole numbers of minor units.
+export function compareAmounts(first: string, second: string) {
+  const difference = BigInt(first.replace('.', '')) - BigInt(second.replace('.', ''))
+  if (difference === 0n) return 0
+
+  return difference > 0n ? 1 : -1
+}
