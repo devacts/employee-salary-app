@@ -19,6 +19,23 @@ RSpec.describe "Country" do
     end
   end
 
+  describe "seed settings" do
+    it "ADR-0009: weights headcount by country as listed" do
+      weights = Country.all.to_h { |country| [ country.code, country.headcount_weight ] }
+
+      expect(weights).to eq(
+        "IN" => 35, "US" => 20, "GB" => 10, "DE" => 8, "CA" => 7, "AU" => 6, "SG" => 6, "AE" => 5, "JP" => 3
+      )
+    end
+
+    it "ADR-0003: has a positive, exact (never Float) salary multiplier for every country" do
+      multipliers = Country.all.map(&:salary_multiplier)
+
+      expect(multipliers).to all(be_a(Numeric).and(be_positive))
+      expect(multipliers.grep(Float)).to eq([])
+    end
+  end
+
   describe ".find" do
     it "ADR-0009: finds a country by code" do
       expect(Country.find("IN")).to have_attributes(code: "IN", name: "India", currency: "INR", exponent: 2)
