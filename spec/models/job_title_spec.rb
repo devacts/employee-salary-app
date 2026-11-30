@@ -22,6 +22,20 @@ RSpec.describe "JobTitle" do
     end
   end
 
+  describe "seed settings" do
+    it "ADR-0009: has a positive integer headcount weight for every title" do
+      expect(JobTitle.all.map(&:headcount_weight)).to all(be_an(Integer).and(be_positive))
+    end
+
+    it "ADR-0009: has an integer salary band with the minimum below the maximum for every title" do
+      bands = JobTitle.all.map { |job_title| [ job_title.salary_min, job_title.salary_max ] }
+
+      expect(bands).to all(satisfy do |low, high|
+        low.is_a?(Integer) && high.is_a?(Integer) && low.positive? && low < high
+      end)
+    end
+  end
+
   describe ".find" do
     it "ADR-0006: finds a job title by its title" do
       expect(JobTitle.find("Product Designer")).to have_attributes(title: "Product Designer", department: "Design")

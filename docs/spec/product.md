@@ -168,7 +168,7 @@ averages and even-count medians use exact arithmetic + banker's rounding (ADR 00
 - **SEED-06** [seeder] Every supported country and job title is represented; ~5% terminated
   with `hire_date ≤ terminated_on ≤ reference date`; no hire date after the reference date.
 - **SEED-07** [seeder] Salaries fall inside the configured band for their title × country.
-- **SEED-08** [manual/benchmark] Seeding 10,000 rows completes in under ___ s locally
+- **SEED-08** [manual/benchmark] Seeding 10,000 rows completes in under 2 s locally
   (record measured number; compare with naive `create!` loop).
 - **SEED-09** [seeder] Refuses to run against production unless explicitly forced.
 

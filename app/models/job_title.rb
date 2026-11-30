@@ -1,5 +1,5 @@
 # Registry of allowed job titles, backed by config/job_titles.yml (ADR 0006).
-class JobTitle < Data.define(:title, :department)
+class JobTitle < Data.define(:title, :department, :headcount_weight, :salary_min, :salary_max)
   PATH = Rails.root.join("config/job_titles.yml")
 
   def self.all
