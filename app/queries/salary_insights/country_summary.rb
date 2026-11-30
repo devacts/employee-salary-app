@@ -27,6 +27,8 @@ module SalaryInsights
                         .offset((headcount - 1) / 2)
                         .limit(headcount.even? ? 2 : 1)
                         .pluck(:salary_minor)
+      # Employees can be terminated between the count and median queries, so guard against dividing by zero.
+      return nil if middle.empty?
 
       Money.round_minor(Rational(middle.sum, middle.size))
     end
