@@ -33,6 +33,11 @@
 # Ignore local frontend installs and builds; the image builds its own.
 /frontend/node_modules
 /frontend/dist
+# A local bin/build-frontend output. Only assets/ matters (old files would be merged into the image);
+# app.html and favicon.svg would be overwritten anyway.
+/public/app.html
+/public/assets
+/public/favicon.svg
 
 # Ignore CI service files.
 /.github

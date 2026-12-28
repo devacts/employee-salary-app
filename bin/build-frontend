@@ -1,0 +1,18 @@
+#!/bin/sh
+# Builds the React app and copies it into public/, where Rails serves it (ADR 0001).
+# Plain sh because the Dockerfile's Node stage has no Ruby.
+set -e
+
+cd "$(dirname "$0")/.."
+
+[ -d frontend/node_modules ] || npm --prefix frontend ci
+npm --prefix frontend run build
+
+# Old hashed assets would otherwise pile up across builds.
+rm -rf public/assets
+mkdir -p public/assets
+cp -R frontend/dist/assets/. public/assets/
+# Named app.html so that static file serving, with its year-long cache, doesn't answer "/"
+# before HomeController can.
+cp frontend/dist/index.html public/app.html
+cp frontend/dist/favicon.svg public/favicon.svg

@@ -90,6 +90,9 @@ bin/rails s                            # API on :3000
 cd frontend && npm ci && npm run dev   # app on http://localhost:5173 (proxies /api to :3000)
 ```
 
+To serve the built app from Rails locally, run `bin/build-frontend`.
+Run it again after frontend changes; the app is then on http://localhost:3000.
+
 ## Tests
 
 ```bash

@@ -31,6 +31,7 @@
 # Ignore a frontend build copied into public/ (the Dockerfile does this).
 /public/app.html
 /public/assets/
+/public/favicon.svg
 
 # Ignore key files for decrypting credentials and more.
 /config/*.key
