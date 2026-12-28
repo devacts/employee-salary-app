@@ -75,4 +75,32 @@ RSpec.describe "Home", type: :request do
     expect(response).to have_http_status(:ok)
     expect(response.body).not_to include(app_html)
   end
+
+  context "when the frontend is not built" do
+    before { @public_dir.join("app.html").delete }
+
+    def expect_not_built_message
+      expect(response).to have_http_status(:service_unavailable)
+      expect(response.media_type).to eq("text/plain")
+      expect(response.body).to include("Frontend not built", "app.html", "bin/build-frontend", "npm run dev", ":5173")
+    end
+
+    it "ADR 0001: / explains that the frontend isn't built and how to fix it" do
+      get "/", headers: browser_headers
+
+      expect_not_built_message
+    end
+
+    it "ADR 0001: a client-side route gives the same explanation" do
+      get "/employees/1", headers: browser_headers
+
+      expect_not_built_message
+    end
+
+    it "ADR 0001: logs an error naming the missing file" do
+      expect(Rails.logger).to receive(:error).with(/app\.html/)
+
+      get "/", headers: browser_headers
+    end
+  end
 end
