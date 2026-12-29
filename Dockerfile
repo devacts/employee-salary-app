@@ -59,13 +59,14 @@ RUN bundle exec bootsnap precompile -j 1 app/ lib/
 # Throw-away stage to build the React app (ADR 0001)
 FROM docker.io/library/node:$NODE_VERSION-slim AS frontend
 
-WORKDIR /frontend
+WORKDIR /app
 
-COPY frontend/package.json frontend/package-lock.json ./
-RUN npm ci
+COPY frontend/package.json frontend/package-lock.json ./frontend/
+RUN npm --prefix frontend ci
 
-COPY frontend/ ./
-RUN npm run build
+COPY frontend/ ./frontend/
+COPY bin/build-frontend ./bin/
+RUN ./bin/build-frontend
 
 
 
@@ -81,11 +82,7 @@ USER 1000:1000
 # Copy built artifacts: gems, application
 COPY --chown=rails:rails --from=build "${BUNDLE_PATH}" "${BUNDLE_PATH}"
 COPY --chown=rails:rails --from=build /rails /rails
-# The page is named app.html so that static file serving, with its year-long cache, doesn't
-# answer "/" before HomeController can (ADR 0001).
-COPY --chown=rails:rails --from=frontend /frontend/dist/assets/ /rails/public/assets/
-COPY --chown=rails:rails --from=frontend /frontend/dist/index.html /rails/public/app.html
-COPY --chown=rails:rails --from=frontend /frontend/dist/favicon.svg /rails/public/favicon.svg
+COPY --chown=rails:rails --from=frontend /app/public/ /rails/public/
 
 # Entrypoint prepares the database.
 ENTRYPOINT ["/rails/bin/docker-entrypoint"]
